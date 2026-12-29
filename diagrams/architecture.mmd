@@ -1,0 +1,57 @@
+flowchart TB
+    subgraph HOST["Docker Host - Local Development and Testing"]
+        direction TB
+
+        subgraph CONTROL["control - bridge network"]
+            direction LR
+            CTFD["ctfd"]
+            DB[("db - PostgreSQL")]
+            CACHE[("cache - Redis")]
+            CTFD --> DB
+            CTFD --> CACHE
+        end
+
+        subgraph N01["challenge_s01 - bridge network"]
+            S01["s01 - Initial Investigation"]
+        end
+
+        subgraph N02["challenge_s02 - bridge network"]
+            S02["s02 - Steganography"]
+        end
+
+        subgraph N03["challenge_s03 - bridge network"]
+            S03["s03 - Cryptography"]
+        end
+
+        subgraph N04["challenge_s04 - bridge network"]
+            S04["s04 - Network Forensics"]
+        end
+
+        subgraph N05["challenge_s05 - bridge network"]
+            S05["s05 - Web Application Security"]
+        end
+
+        subgraph N06["challenge_s06 - internal bridge network"]
+            S06["s06 - Linux Privilege Escalation"]
+        end
+
+        subgraph INGRESS["s06_ingress - bridge network"]
+            S06INGRESS["s06-proxy network attachment"]
+        end
+
+        S06PROXY["s06-proxy"]
+        S06PROXY -.->|shares challenge_s06 network| S06
+        S06PROXY -.->|shares s06_ingress network| S06INGRESS
+
+        LOOPBACK["Published host ports bind to 127.0.0.1 only"]
+        LOOPBACK -.-> CTFD
+        LOOPBACK -.-> S01
+        LOOPBACK -.-> S02
+        LOOPBACK -.-> S03
+        LOOPBACK -.-> S04
+        LOOPBACK -.-> S05
+        LOOPBACK -.-> S06PROXY
+
+        NOTE["Local development configuration only.<br/>Not a production participant-access design."]
+        LOOPBACK --- NOTE
+    end
